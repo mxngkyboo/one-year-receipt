@@ -216,6 +216,26 @@ input:focus,textarea:focus{outline:0;border-bottom:2px solid var(--red)}
 .mini-rc em{font:700 8px "Space Mono",monospace;font-style:normal;color:var(--red)}
 .mini-rc u{height:12px;background:repeating-linear-gradient(90deg,var(--navy) 0 1.5px,transparent 1.5px 3px)}
 .q-mini{color:var(--navy);font-weight:700;font-size:15px;margin-top:4px}
+
+.mrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.card-month{font:400 46px/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;font-synthesis:none;color:var(--red);letter-spacing:-1px}
+.card-month.sm{font-size:28px}
+.card-month.pop{display:inline-block;animation:cpop .5s ease-out}@keyframes cpop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:none}}
+.hint{font-size:12px;color:var(--mid);text-align:right;line-height:1.4}
+.cart{height:150px}
+.cart-in{flex-wrap:wrap-reverse;align-content:flex-start;justify-content:flex-start;gap:7px 6px;padding:8px}
+.cart-in .ci{font-size:13px;line-height:1.3;padding:4px 9px;max-width:130px}
+.cart-month{font-size:15px}
+@media(prefers-reduced-motion:reduce){.card-month.pop{animation:none}}
+
+/* 고정 높이 + 안쪽 스크롤 (진짜 앱처럼) */
+body{align-items:center}
+.phone{height:780px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.phone::-webkit-scrollbar{display:none}
+.phone>*{flex-shrink:0}
+.phone>.btn{position:sticky;bottom:8px;z-index:4;box-shadow:0 10px 0 8px var(--bg),0 -14px 18px 6px var(--bg)}
+.dialog{position:fixed}
+@media(max-width:430px){.phone{height:100vh;height:100dvh}}
 </style>
 </head>
 <body>
@@ -270,13 +290,12 @@ function vStart(){
 function basketSvg(){let g='';for(let x=44;x<=254;x+=18)g+=`<path d="M${x} 30V150"/>`;for(let y=44;y<=140;y+=16)g+=`<path d="M28 ${y}H268"/>`;
   return `<svg width="296" height="180" viewBox="0 0 296 180" aria-hidden="true"><g stroke="#b3b8bd" stroke-width="2.5" fill="none">${g}<rect x="26" y="28" width="244" height="124" rx="14" stroke="#a7adb3" stroke-width="5"/></g><rect x="2" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/><rect x="278" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/></svg>`}
 
-function cart(){const mine=S.ans.filter(a=>a.m===S.m);
-  const fresh=!mine.length&&S.phase==='answer';
-  return `<div class="cart" id="cart"><span class="cart-month ${fresh?'pop':''}">${S.m+1}월</span><div class="cart-in">${mine.length?mine.map(a=>`<span class="ci">${esc(a.text)}</span>`).join(''):`<span class="empty">${S.m+1}월 장바구니가 비었어요</span>`}</div><span class="cart-count">올해 ${S.ans.length}개</span></div>`}
+function cart(){const all=S.ans;
+  return `<div class="cart" id="cart"><span class="cart-month">올해 장바구니</span><div class="cart-in">${all.length?all.map(a=>`<span class="ci" title="${a.m+1}월">${esc(a.text)}</span>`).join(''):'<span class="empty">하나씩 담으면 1년이 차곡차곡 쌓여요</span>'}</div><span class="cart-count">${new Set(all.map(a=>a.m)).size}/12달, ${all.length}개</span></div>`}
 function vAnswer(){const q=Q[S.qid];
   return `${header()}
-  <div class="aisle">${S.m+1}월 코너<small>${esc(HINT[S.m])} 특가</small></div>
   <div class="shelf"><div class="product"><div class="ast">************************************</div>
+    <div class="mrow"><span class="card-month ${S.qi===0?'pop':''}">${S.m+1}월</span><span class="hint">${esc(HINT[S.m])}<br>떠올려 보세요</span></div>
     <div class="row" style="justify-content:flex-start"><span class="sticker ${q.v==='행복'?'pink':''}">${q.v} 코너</span><span class="mono" style="font-size:12px;color:var(--mid)">질문 ${S.qi+1} / 2</span></div>
     <div class="q">${esc(q.q)}</div>
     <input id="ans" maxlength="30" placeholder="상품 이름을 붙여 주세요" value="${esc(S.draft)}" autocomplete="off">
@@ -291,7 +310,7 @@ function vRate(){const q=Q[S.qid];const last=S.qi===1;const nxt=S.m>=11?'쿠폰 
   return `${header()}
   <div class="aisle">계산대<small>가격을 매기고 바코드를 찍어요</small></div>
   <p class="q-mini">Q. ${esc(q.q)}</p>
-  <div class="counter" id="counter"><div class="pack"><div class="row"><span class="sticker ${q.v==='행복'?'pink':''}">${q.v}</span><span class="mono" style="font-size:12px">${S.m+1}월 상품</span></div>
+  <div class="counter" id="counter"><div class="pack"><div class="row"><span class="sticker ${q.v==='행복'?'pink':''}">${q.v}</span><span class="card-month sm">${S.m+1}월</span></div>
     <b>${esc(S.draft)}</b><div class="bcode"></div><i class="laser"></i></div><span class="beep">삑!</span></div>
   <p class="rate-label">${esc(q.r)}</p>
   <div class="stars">${[1,2,3,4,5].map(n=>`<button data-s="${n}" class="${n<=S.star?'on':''}" aria-label="${n}점">★</button>`).join('')}</div>
@@ -403,7 +422,7 @@ async function saveReceipt(){const btn=$('#saveImg');if(btn){btn.disabled=true;b
 
 function dialog(){return `<div class="dialog"><div class="card"><p class="q" style="font-size:18px">처음부터 다시 계산할까요?</p><p style="color:var(--mid);font-size:14px">지금까지 담은 기록이 모두 지워져요.</p><button class="btn" id="yes">네, 새로 계산할게요</button><button class="reroll" id="no">아니요</button></div></div>`}
 
-let confirmOpen=false;
+let confirmOpen=false,lastKey='';
 let printed=false,printing=false,printTimer=null;
 function printSound(){try{const a=new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<22;i++){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=180+Math.random()*60;g.gain.value=.025;o.connect(g);g.connect(a.destination);const t=a.currentTime+i*0.145;o.start(t);o.stop(t+.08)}setTimeout(()=>a.close(),3600)}catch(e){}}
 function startPrint(){if(printed||printing)return;printing=true;printSound();
@@ -411,7 +430,9 @@ function startPrint(){if(printed||printing)return;printing=true;printSound();
   printTimer=setTimeout(()=>{printed=true;printing=false;document.querySelectorAll('.printed-msg').forEach(e=>e.classList.add('show'));const p=$('#printer');if(p){p.classList.remove('printing');p.classList.add('done');$('#pstate').textContent='출력 완료'};document.getElementById('sig')?.scrollIntoView({behavior:'smooth',block:'center'})},fast?0:3300)}
 function render(){
   const v={start:vStart,month:()=>S.phase==='answer'?vAnswer():vRate(),coupon:vCoupon,receipt:vReceipt}[S.step]();
+  const key=S.step+(S.step==='month'?S.phase+S.m+S.qi:'');
   $('#app').innerHTML=v+(confirmOpen?dialog():'');
+  if(key!==lastKey){$('#app').scrollTop=0;lastKey=key}
   bind();save();
   if(S.step==='receipt')startPrint();else{printed=false;printing=false;clearTimeout(printTimer)}
 }
