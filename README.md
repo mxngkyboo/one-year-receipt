@@ -6,4 +6,14 @@
 
 ## 실행 방법
 
-(1주차에 채움)
+필요한 것: Node.js 22 이상
+
+```bash
+cd app
+npm install
+npm start
+```
+
+브라우저에서 http://localhost:3000 을 열어요. 끌 때는 터미널에서 `Ctrl + C`.
+
+디자인 시안(프로토타입)은 `prototype/index.html`을 브라우저로 열면 돼요.
