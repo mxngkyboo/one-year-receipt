@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1년 영수증 프로토타입</title>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Orbit&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Orbit&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#2f6bff;--lime:#ddf247;--ink:#141414;--pink:#ff8fb1;--orange:#ff6b2c;--gray:#f2f2f2;--mid:#737373;--paper:#fffefa}
 *{box-sizing:border-box;margin:0}
@@ -67,7 +67,7 @@ input:focus,textarea:focus{outline:2.5px solid var(--blue)}
 .board{position:relative;height:30px;background:#fff;border-top:2.5px solid var(--ink);margin:0 -14px;border-radius:0 0 13px 13px}
 .board .ptag{position:absolute;left:50%;top:5px;transform:translateX(-50%);display:flex;border:2px solid var(--ink);border-radius:5px;overflow:hidden;font:700 12px "Space Mono",monospace}
 .board .ptag b{background:#47b5ff;padding:0 8px}.board .ptag i{width:30px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,#fff 1px 3px)}
-.cart{position:relative;height:96px;margin:0 10px;background:#1fa055;border:3px solid var(--ink);border-radius:16px;padding:9px}
+.cart{position:relative;height:96px;margin:14px 10px 0;background:#1fa055;border:3px solid var(--ink);border-radius:16px;padding:9px}
 .cart::before,.cart::after{content:"";position:absolute;top:20px;bottom:20px;width:5px;background:#9a9a9a;border-radius:3px}
 .cart::before{left:-11px}.cart::after{right:-11px}
 .cart-in{height:100%;border-radius:8px;background:#178a47 radial-gradient(ellipse 5px 3px,#0f6b36 95%,transparent) 0 0/18px 13px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;overflow:hidden;padding:4px}
@@ -90,11 +90,104 @@ input:focus,textarea:focus{outline:2.5px solid var(--blue)}
 .counter.drop{transform:translateY(240px) scale(.35) rotate(10deg);opacity:0}
 .rate-label{color:#fff;text-align:center;font-size:22px;font-weight:700;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.scanning .laser,.scanning .beep,.cart.bump{animation:none}.counter{transition:none}}
+.printer{position:relative;margin:0 -6px}
+.printer .body{position:relative;z-index:2;height:44px;background:#2b2b2b;border:2.5px solid var(--ink);border-radius:14px 14px 8px 8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:var(--lime);font:700 12px "Space Mono",monospace}
+.printer .body i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
+.printer.printing .body i{animation:blink .3s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.printer .slot{position:relative;z-index:2;height:8px;margin:-4px 10px 0;background:#111;border-radius:0 0 6px 6px}
+.paper{margin:-4px 16px 0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.paper .receipt{background:var(--slip)}
+.chart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:84px;margin-top:4px}
+.chart div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.chart i{display:block;width:100%;background:var(--navy);border-radius:2px 2px 0 0;min-height:2px}
+.chart i.top{background:var(--red)}
+.chart i.none{background:#ddd3c2}
+.chart span{font:10px "Space Mono",monospace;line-height:1}
+.chart b{font:700 10px "Space Mono",monospace;color:var(--red);line-height:1}
+.printing .paper{animation:feed 3.2s steps(22,end) both}
+@keyframes feed{from{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.printed-msg{opacity:0;transition:opacity .4s;text-align:center;color:#fff;font-weight:700}
+.printed-msg.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.printing .paper{animation:none}}
+.cart-month{position:absolute;left:-8px;top:-22px;z-index:1;background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:0 12px 3px;font-family:"Bagel Fat One",sans-serif;font-size:24px;color:var(--blue);transform:rotate(-5deg);box-shadow:3px 3px 0 var(--ink)}
+.cart-month.pop{animation:mpop .5s ease-out}
+@keyframes mpop{0%{transform:scale(.3) rotate(-25deg)}70%{transform:scale(1.2) rotate(-2deg)}100%{transform:scale(1) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.cart-month.pop{animation:none}}
+.sign{position:relative;margin-top:4px}
+.sign canvas,.sign img{display:block;width:100%;height:90px;touch-action:none;cursor:crosshair}
+.sign canvas{background:repeating-linear-gradient(90deg,rgba(31,79,168,.06) 0 6px,transparent 6px 12px)}
+.sig-line{display:flex;gap:6px;align-items:flex-end;margin-top:-26px;pointer-events:none;font:700 16px "Space Mono",monospace}
+.sig-line i{flex:1;border-bottom:1.5px solid var(--navy);margin-bottom:6px}
+.sig-hint{position:absolute;left:0;right:0;top:34px;text-align:center;color:rgba(31,79,168,.45);font-size:13px;pointer-events:none}
+.paid{position:absolute;right:6px;bottom:2px;width:104px;height:104px;border:3px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;text-align:center;font:700 13px/1.2 "Space Mono",monospace;transform:rotate(-14deg);background:rgba(255,253,247,.4);animation:stamp .35s ease-out}
+.paid b{display:block;font:22px "Black Han Sans",sans-serif}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-14deg);opacity:1}}
+.printed-msg{pointer-events:none}.printed-msg.show{pointer-events:auto}
+.sig-actions{display:flex;flex-direction:column;gap:4px}
+@media(prefers-reduced-motion:reduce){.paid{animation:none}}
+.mh{font-weight:700;margin-top:6px}.mh:first-of-type{margin-top:0}
+.it{padding-left:14px}
 .err{color:#fff;background:#d43;border-radius:8px;padding:4px 10px;font-size:13px;align-self:flex-start}
 .proto{position:fixed;left:12px;bottom:12px;background:#fff;border:1px solid #aaa;border-radius:10px;padding:8px 12px;font-size:12px;max-width:220px}
 .proto button{margin-top:6px;font-size:12px;cursor:pointer}
 .dialog{position:absolute;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px;z-index:5}
 .dialog .card{text-align:center}
+
+/* v2 테마: 크림 바탕, 빨강과 파랑 두 색 */
+:root{--bg:#f3ede1;--red:#e8432f;--navy:#1f4fa8;--ink:#1a1a1a;--slip:#fffdf7}
+.phone{background:var(--bg)}
+.title{font-family:"Black Han Sans",sans-serif;color:var(--red);-webkit-text-stroke:0!important;letter-spacing:-1px}
+.sub,.white,.mono.white{color:var(--ink)}
+.sticker{background:transparent;border:1.5px solid var(--ink);font-weight:500}
+.sticker.pink{background:var(--red);border-color:var(--red);color:var(--bg)}
+.btn{background:var(--red);color:var(--bg);border:0;border-radius:999px}
+.btn:disabled{background:#ddd3c2;color:#9a8f7e}
+.link{color:var(--ink)}
+.reroll{color:var(--navy)}
+.tag{background:transparent;border:0;padding:0;font-family:"Black Han Sans",sans-serif;font-size:30px;color:var(--red)}
+.bar{background:#e2d8c6}.bar i{background:var(--red)}
+.bubble{background:var(--slip);border:1.5px solid var(--ink)}
+.ticker{background:var(--red);color:var(--bg)}
+.star{color:var(--red)}
+.item{border:0;background:var(--slip);color:var(--navy);box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.aisle{background:var(--navy);border:0;box-shadow:none;border-radius:6px}
+.shelf{background:transparent;border:0;padding:0}
+.board{display:none}
+.slip,.product,.pack{position:relative;background:var(--slip);border:0;border-radius:0;box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.product::before,.pack::before{content:"";position:absolute;left:0;right:0;top:-7px;height:7px;background:conic-gradient(from -45deg at bottom,var(--slip) 90deg,transparent 0) 0 0/12px 100%}
+.product::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:conic-gradient(from 135deg at top,var(--slip) 90deg,transparent 0) 0 0/12px 100%}
+.pack{overflow:visible}
+.ast{font:700 13px "Space Mono",monospace;color:var(--navy);white-space:nowrap;overflow:hidden;letter-spacing:2px}
+.q{color:var(--navy)}
+input,textarea{background:transparent;border-bottom:2px dotted var(--navy);border-radius:0;padding:10px 2px}
+input:focus,textarea:focus{outline:0;border-bottom:2px solid var(--red)}
+.cart{background:transparent;border:4px solid #a7adb3;border-radius:14px}
+.cart::before,.cart::after{width:10px;background:var(--ink);border-radius:6px;top:14px;bottom:14px}
+.cart::before{left:-14px}.cart::after{right:-14px}
+.cart-in{background:repeating-linear-gradient(0deg,#c3c8cc 0 2px,transparent 2px 15px),repeating-linear-gradient(90deg,#c3c8cc 0 2px,transparent 2px 17px)}
+.cart-in .ci{background:var(--slip);border:0;color:var(--navy);box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.cart-in .empty{color:#8a8172;background:var(--bg);padding:0 6px}
+.cart-count{background:var(--red);color:var(--bg);border:0}
+.cart-month{background:var(--red);color:var(--bg);border:0;box-shadow:none;font-family:"Black Han Sans",sans-serif;padding:2px 12px 4px}
+.pack b{color:var(--navy)}
+.rate-label{color:var(--ink)}
+.stars button{color:#ddd3c2;-webkit-text-stroke:0}.stars button.on{color:var(--red)}
+.price{border:0;background:transparent;gap:8px;align-items:center}.price span{padding:0;color:var(--ink)}
+.price b{background:var(--navy);border:0;border-radius:6px;color:var(--bg)}
+.coupon{background:var(--navy);border:0}
+.coupon .in{border-color:var(--bg);color:var(--bg)}
+.coupon textarea{color:var(--bg);border-bottom-color:var(--bg)}
+.coupon textarea::placeholder{color:rgba(243,237,225,.6)}
+.coupon .count{color:rgba(243,237,225,.75)}
+.burst{background:var(--red)}
+.receipt{color:var(--navy)}
+.receipt h2{font-family:"Black Han Sans",sans-serif;color:var(--navy)}
+.dash{border-top:2px dotted var(--navy)}
+.hl{background:var(--red);color:var(--bg)}
+.bc{background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 4px,var(--navy) 4px 7px,transparent 7px 8px,var(--navy) 8px 9px,transparent 9px 12px)}
+.printer .body{color:var(--bg)}.printer .body i{background:var(--red);box-shadow:0 0 6px var(--red)}
+.printed-msg{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -148,20 +241,21 @@ function vStart(){
   <div class="grow"></div>
   <button class="btn" id="go">${S.ans.length?'처음부터 다시 계산하기':'올해를 계산해 볼까요?'}</button>${resume}
   <span class="star" style="right:28px;top:150px;font-size:22px">★</span><span class="star" style="left:20px;top:360px;font-size:16px">★</span>`}
-function basketSvg(){let h='';for(let r=0;r<5;r++)for(let c=0;c<11;c++)h+=`<rect x="${42+c*20}" y="${44+r*22}" width="13" height="9" rx="4" fill="#0F6B36"/>`;
-  return `<svg width="296" height="180" viewBox="0 0 296 180" aria-hidden="true"><rect x="10" y="10" width="276" height="160" rx="20" fill="#1FA055" stroke="#141414" stroke-width="3"/><rect x="32" y="32" width="232" height="116" rx="10" fill="#178A47"/>${h}<path d="M4 50V130M292 50V130" stroke="#9A9A9A" stroke-width="5" stroke-linecap="round"/></svg>`}
+function basketSvg(){let g='';for(let x=44;x<=254;x+=18)g+=`<path d="M${x} 30V150"/>`;for(let y=44;y<=140;y+=16)g+=`<path d="M28 ${y}H268"/>`;
+  return `<svg width="296" height="180" viewBox="0 0 296 180" aria-hidden="true"><g stroke="#b3b8bd" stroke-width="2.5" fill="none">${g}<rect x="26" y="28" width="244" height="124" rx="14" stroke="#a7adb3" stroke-width="5"/></g><rect x="2" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/><rect x="278" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/></svg>`}
 
 function cart(){const mine=S.ans.filter(a=>a.m===S.m);
-  return `<div class="cart" id="cart"><div class="cart-in">${mine.length?mine.map(a=>`<span class="ci">${esc(a.text)}</span>`).join(''):'<span class="empty">이번 달 장바구니가 비었어요</span>'}</div><span class="cart-count">올해 ${S.ans.length}개</span></div>`}
+  const fresh=!mine.length&&S.phase==='answer';
+  return `<div class="cart" id="cart"><span class="cart-month ${fresh?'pop':''}">${S.m+1}월</span><div class="cart-in">${mine.length?mine.map(a=>`<span class="ci">${esc(a.text)}</span>`).join(''):`<span class="empty">${S.m+1}월 장바구니가 비었어요</span>`}</div><span class="cart-count">올해 ${S.ans.length}개</span></div>`}
 function vAnswer(){const q=Q[S.qid];
   return `${header()}
   <div class="aisle">${S.m+1}월 코너<small>${esc(HINT[S.m])} 특가</small></div>
-  <div class="shelf"><div class="product">
+  <div class="shelf"><div class="product"><div class="ast">************************************</div>
     <div class="row" style="justify-content:flex-start"><span class="sticker ${q.v==='행복'?'pink':''}">${q.v} 코너</span><span class="mono" style="font-size:12px;color:var(--mid)">질문 ${S.qi+1} / 2</span></div>
     <div class="q">${esc(q.q)}</div>
     <input id="ans" maxlength="30" placeholder="상품 이름을 붙여 주세요" value="${esc(S.draft)}" autocomplete="off">
     <div class="count"><span id="cnt">${S.draft.length}</span> / 30</div>
-    <button class="reroll" id="reroll">↻ 기억 안 나요, 다른 질문 주세요</button>
+    <button class="reroll" id="reroll">↻ 기억 안 나요, 다른 질문 주세요</button><div class="ast">************************************</div>
   </div><div class="board"><span class="ptag"><b>?,???원</b><i></i></span></div></div>
   <div class="grow"></div>${cart()}<div style="height:6px"></div>
   <button class="btn" id="put" ${S.draft.trim()?'':'disabled'}>가격표 붙이기</button>
@@ -174,7 +268,7 @@ function vRate(){const q=Q[S.qid];const last=S.qi===1;const nxt=S.m>=11?'쿠폰 
     <b>${esc(S.draft)}</b><div class="bcode"></div><i class="laser"></i></div><span class="beep">삑!</span></div>
   <p class="rate-label">${esc(q.r)}</p>
   <div class="stars">${[1,2,3,4,5].map(n=>`<button data-s="${n}" class="${n<=S.star?'on':''}" aria-label="${n}점">★</button>`).join('')}</div>
-  ${S.star?`<div class="price"><span>${q.v}</span><b>${won(S.star*1000)}원</b></div>`:'<p class="c" style="color:rgba(255,255,255,.75);font-size:13px">별을 눌러 가격을 매겨 주세요</p>'}
+  ${S.star?`<div class="price"><span>${q.v}</span><b>${won(S.star*1000)}원</b></div>`:'<p class="c" style="color:var(--navy);font-size:15px;font-weight:700">↑ 별을 눌러 가격을 매겨 주세요</p>'}
   <div class="grow"></div>${cart()}<div style="height:6px"></div>
   <button class="btn" id="rated" ${S.star?'':'disabled'}>삑! 찍고 담기</button>
   ${!last&&S.star?`<button class="link" id="ratedSkip">담고 이번 달은 여기까지, ${nxt}</button>`:''}`}
@@ -202,9 +296,12 @@ function calc(){
   return {by,rest,total,avg,best,shine,count:A.length};
 }
 function vReceipt(){const r=calc();const d=new Date();
-  const items=S.ans.slice().sort((a,b)=>a.m-b.m).map(a=>`<div class="row"><span>${a.m+1}월 ${esc(a.text)}</span><span>${won(a.star*1000)}</span></div>`).join('');
+  const tot=Array.from({length:12},(_,m)=>S.ans.filter(a=>a.m===m).reduce((t,a)=>t+a.star*1000,0));let top=0;tot.forEach((v,m)=>{if(v>=tot[top])top=m});const chart={tot,top,max:Math.max(1,...tot)};
+  let items='';for(let m=0;m<12;m++){const xs=S.ans.filter(a=>a.m===m);if(!xs.length)continue;
+    items+=`<p class="mh">${m+1}월</p>`+xs.map(a=>`<div class="row it"><span>${esc(a.text)}</span><span>${won(a.star*1000)}</span></div>`).join('')}
   return `<p class="title c" style="font-size:30px;-webkit-text-stroke:2px var(--ink)">2026년 계산 완료!</p>
-  <div><div class="receipt">
+  <div class="printer ${printed?'done':'printing'}" id="printer"><div class="body"><span id="pstate">${printed?'출력 완료':'영수증 출력 중...'}</span><i></i></div><div class="slot"></div>
+  <div class="paper"><div class="receipt">
     <h2>1년 상점</h2><p class="c">2026 연말 결산</p><p class="c">발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}</p>
     <div class="dash"></div><div class="row"><span>품목</span><span>금액</span></div><div class="dash"></div>
     ${items}
@@ -217,22 +314,35 @@ function vReceipt(){const r=calc();const d=new Date();
     <div class="row"><span>평균 만족도</span><span>★${r.avg}</span></div>
     <div class="dash"></div>
     ${r.best?`<p>올해의 베스트 상품: ${r.best.m+1}월 ${esc(r.best.text)}</p>`:''}
-    ${r.shine!=null?`<p>가장 빛난 달: ${r.shine+1}월</p>`:''}
+    <div class="row"><span>월별 결제 금액</span><span>★ 최고 ${chart.top+1}월</span></div>
+    <div class="chart" role="img" aria-label="월별 결제 금액 막대그래프, 최고는 ${chart.top+1}월 ${won(chart.tot[chart.top])}원">${chart.tot.map((v,m)=>`<div>${m===chart.top?'<b>★</b>':''}<i class="${m===chart.top?'top':v?'':'none'}" style="height:${v?Math.max(6,Math.round(v/chart.max*62)):2}px"></i><span>${m+1}</span></div>`).join('')}</div>
     <div class="dash"></div>
     <p class="mono">[COUPON] 2027년 사용 가능</p><p>${esc(S.coupon)}</p>
     <div class="dash"></div>
+    <div class="row"><span>고객 서명</span><span>CARDHOLDER</span></div>
+    <div class="sign">${S.sign?`<img src="${S.sign}" alt="내 서명">`:'<canvas id="sig" width="600" height="180" aria-label="서명란"></canvas><span class="sig-hint" id="sigHint">여기에 서명해 주세요</span>'}
+      <div class="sig-line"><span>X</span><i></i></div>
+      ${S.sign?'<div class="paid"><span><b>결제 완료</b>PAID<br>2026</span></div>':''}</div>
+    <div class="dash"></div>
     <p class="c">올해도 수고했어요!</p><div class="bc"></div><p class="c" style="font-size:11px">THANK YOU FOR VISITING</p>
-  </div><div class="zig" style="transform:rotate(180deg);margin-top:0"></div></div>
+  </div><div class="zig" style="transform:rotate(180deg);margin-top:0"></div></div></div>
   <div class="grow"></div>
-  <button class="link" id="again">새로 계산하기</button>`}
+  ${S.sign?`<p class="printed-msg show">✂ 결제 완료! 올해도 수고했어요</p><button class="link" id="again">새로 계산하기</button>`
+  :`<p class="printed-msg ${printed?'show':''}">✍ 영수증 맨 아래에 서명해 주세요</p>`}`}
 
 function dialog(){return `<div class="dialog"><div class="card"><p class="q" style="font-size:18px">처음부터 다시 계산할까요?</p><p style="color:var(--mid);font-size:14px">지금까지 담은 기록이 모두 지워져요.</p><button class="btn" id="yes">네, 새로 계산할게요</button><button class="reroll" id="no">아니요</button></div></div>`}
 
 let confirmOpen=false;
+let printed=false,printing=false,printTimer=null;
+function printSound(){try{const a=new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<22;i++){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=180+Math.random()*60;g.gain.value=.025;o.connect(g);g.connect(a.destination);const t=a.currentTime+i*0.145;o.start(t);o.stop(t+.08)}setTimeout(()=>a.close(),3600)}catch(e){}}
+function startPrint(){if(printed||printing)return;printing=true;printSound();
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  printTimer=setTimeout(()=>{printed=true;printing=false;document.querySelectorAll('.printed-msg').forEach(e=>e.classList.add('show'));const p=$('#printer');if(p){p.classList.remove('printing');p.classList.add('done');$('#pstate').textContent='출력 완료'};document.getElementById('sig')?.scrollIntoView({behavior:'smooth',block:'center'})},fast?0:3300)}
 function render(){
   const v={start:vStart,month:()=>S.phase==='answer'?vAnswer():vRate(),coupon:vCoupon,receipt:vReceipt}[S.step]();
   $('#app').innerHTML=v+(confirmOpen?dialog():'');
   bind();save();
+  if(S.step==='receipt')startPrint();else{printed=false;printing=false;clearTimeout(printTimer)}
 }
 function on(id,ev,fn){const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
 function bind(){
@@ -252,6 +362,14 @@ function bind(){
   on('cp','input',e=>{S.coupon=e.target.value;$('#cnt').textContent=S.coupon.length;$('#print').disabled=!S.coupon.trim();save()});
   on('print','click',()=>{S.step='receipt';render()});
   on('again','click',()=>{confirmOpen=true;render()});
+  const cv=document.getElementById('sig');
+  if(cv){const ctx=cv.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1f4fa8';let down=false,ink=false;
+    const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)});
+    let t=null;const finish=()=>{if(ink){S.sign=cv.toDataURL('image/png');render()}};
+    cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();if(!ink){ink=true;$('#sigHint').style.display='none'}});
+    cv.addEventListener('pointerdown',()=>clearTimeout(t));
+    const up=()=>{if(!down)return;down=false;clearTimeout(t);t=setTimeout(finish,900)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
   on('yes','click',()=>{confirmOpen=false;S=fresh();S.step='month';startMonth();render()});
   on('no','click',()=>{confirmOpen=false;render()});
 }
