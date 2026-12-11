@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1년 영수증 프로토타입</title>
-<link rel="icon" href="../app/public/icon.svg" type="image/svg+xml">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#e8432f"/><g transform="rotate(-8 256 256) translate(256 252) scale(1.22) translate(-256 -252)"><path d="M136 92 H376 V392 L366.0 412 L356.0 392 L346.0 412 L336.0 392 L326.0 412 L316.0 392 L306.0 412 L296.0 392 L286.0 412 L276.0 392 L266.0 412 L256.0 392 L246.0 412 L236.0 392 L226.0 412 L216.0 392 L206.0 412 L196.0 392 L186.0 412 L176.0 392 L166.0 412 L156.0 392 L146.0 412 L136.0 392 Z" fill="#fffdf7"/><text x="256" y="160" text-anchor="middle" font-family="Apple SD Gothic Neo, Noto Sans KR, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" fill="#1f4fa8">1%EB%85%84</text><path d="M164 180 H348" stroke="#1f4fa8" stroke-width="4" stroke-dasharray="6 7"/><rect x="164" y="194" width="98" height="12" rx="3" fill="#1f4fa8"/><rect x="306" y="194" width="42" height="12" rx="3" fill="#1f4fa8"/><rect x="164" y="222" width="74" height="12" rx="3" fill="#1f4fa8"/><rect x="306" y="222" width="42" height="12" rx="3" fill="#1f4fa8"/><rect x="156" y="252" width="200" height="30" rx="4" fill="#e8432f"/><rect x="168" y="262" width="58" height="10" rx="3" fill="#fffdf7"/><rect x="286" y="262" width="58" height="10" rx="3" fill="#fffdf7"/><path d="M164 300 H348" stroke="#1f4fa8" stroke-width="4" stroke-dasharray="6 7"/><rect x="168" y="318" width="6" height="46" fill="#1f4fa8"/><rect x="180" y="318" width="8" height="46" fill="#1f4fa8"/><rect x="194" y="318" width="4" height="46" fill="#1f4fa8"/><rect x="211" y="318" width="3" height="46" fill="#1f4fa8"/><rect x="223" y="318" width="4" height="46" fill="#1f4fa8"/><rect x="233" y="318" width="8" height="46" fill="#1f4fa8"/><rect x="249" y="318" width="3" height="46" fill="#1f4fa8"/><rect x="262" y="318" width="4" height="46" fill="#1f4fa8"/><rect x="275" y="318" width="3" height="46" fill="#1f4fa8"/><rect x="290" y="318" width="4" height="46" fill="#1f4fa8"/></g></svg>' type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Orbit&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#2f6bff;--lime:#ddf247;--ink:#141414;--pink:#ff8fb1;--orange:#ff6b2c;--gray:#f2f2f2;--mid:#737373;--paper:#fffefa}
@@ -246,7 +246,7 @@ body{align-items:center}
 </head>
 <body>
 <div class="phone" id="app"></div>
-<div class="proto">프로토타입 확인용 도구<br><button id="fill">샘플로 12달 채우기</button> <button id="reset">처음부터</button></div>
+<div class="proto" hidden>프로토타입 확인용 도구<br><button id="fill">샘플로 12달 채우기</button> <button id="reset">처음부터</button></div>
 <script>
 {
 const HINT=['새해 다짐','설날','새 학기, 봄','벚꽃','가정의 달','상반기 마무리','장마','여름휴가','추석','단풍','수능, 첫추위','크리스마스'];
@@ -475,6 +475,7 @@ function bind(){
 const SAMPLE=['새해 첫 일출 보기','설날 윷놀이 우승','동기랑 노래방','벚꽃 피크닉','부모님과 저녁','상반기 프로젝트 끝','비 오는 날 카페','제주 첫 여행','자격증 합격','단풍 드라이브','첫 붕어빵','크리스마스 파티','매일 산책','팀장님 칭찬','친구의 응원','처음 해 본 클라이밍'];
 $('#fill').addEventListener('click',()=>{S=fresh();for(let m=0;m<12;m++){const a=pick('행복');S.ans.push({m,qid:a,v:'행복',text:SAMPLE[m],star:3+Math.floor(Math.random()*3)});if(m%2===0){const v=OTHER[m%3];const b=pick(v);S.ans.push({m,qid:b,v,text:SAMPLE[12+(m/2)%4],star:2+Math.floor(Math.random()*4)})}}S.m=11;S.step='coupon';S.coupon='';render()});
 $('#reset').addEventListener('click',()=>{confirmOpen=false;S=fresh();render()});
+if(/dev/.test(location.search+location.hash))document.querySelector('.proto').hidden=false;
 render();
 }
 </script>
