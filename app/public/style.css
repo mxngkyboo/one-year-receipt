@@ -121,8 +121,6 @@ input:focus,textarea:focus{outline:2.5px solid var(--blue)}
 .mh{font-weight:700;margin-top:6px}.mh:first-of-type{margin-top:0}
 .it{padding-left:14px}
 .err{color:#fff;background:#d43;border-radius:8px;padding:4px 10px;font-size:13px;align-self:flex-start}
-.proto{position:fixed;left:12px;bottom:12px;background:#fff;border:1px solid #aaa;border-radius:10px;padding:8px 12px;font-size:12px;max-width:220px}
-.proto button{margin-top:6px;font-size:12px;cursor:pointer}
 .dialog{position:absolute;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px;z-index:5}
 .dialog .card{text-align:center}
 
