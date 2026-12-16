@@ -1,0 +1,34 @@
+# Actions 탭에서 "Run workflow" 버튼을 누를 때만 app/public 폴더를 GitHub Pages로 배포해요.
+# 주소: https://mxngkyboo.github.io/one-year-receipt/
+name: 배포
+
+on:
+  workflow_dispatch: # 수동 배포: 버튼을 눌러야만 돌아가요
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 코드 가져오기
+        uses: actions/checkout@v4
+      - name: Pages 준비
+        uses: actions/configure-pages@v5
+      - name: app/public 묶기
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/public
+      - name: 배포하기
+        id: deployment
+        uses: actions/deploy-pages@v4
