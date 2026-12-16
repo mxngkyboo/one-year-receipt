@@ -1,6 +1,6 @@
 // 1년 영수증 앱
 // 첫 화면 + 장보기(진열대, 계산대, 장바구니) + 쿠폰 + 영수증(출력, 서명, 이미지 받기)
-// 아직 저장 기능은 없어서 새로고침하면 처음부터 시작해요.
+// 진행 상황은 이 브라우저에 저장돼서, 새로고침해도 이어서 할 수 있어요.
 
 // 질문 목록: [가치, 질문, 별점 문구]
 const HINT=['새해 다짐','설날','새 학기, 봄','벚꽃','가정의 달','상반기 마무리','장마','여름휴가','추석','단풍','수능, 첫추위','크리스마스'];
@@ -20,6 +20,14 @@ const won=n=>n.toLocaleString('ko-KR');
 // 화면 상태
 const fresh=()=>({step:'start',m:0,qi:0,phase:'answer',qid:null,qv:'행복',seen:[],ans:[],draft:'',star:0,coupon:''});
 let S=fresh();
+
+// 저장하기, 불러오기 (브라우저의 localStorage에 글자로 보관)
+const KEY='receipt2026';
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY));
+  if(saved&&saved.ans){S=saved;if(S.step!=='start'){S.resumeStep=S.step;S.step='start'}}
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let lastKey='';
 
 // 질문 고르기, 다음 질문, 다음 달
@@ -51,7 +59,7 @@ function vStart(){
   <h1 class="hero-t">MY 2026</h1>
   <p class="hero-sub">열두 달의 순간을 장바구니에 담으면<br><b>1년 영수증</b>으로 계산해 드려요<br><span class="mono" style="font-size:12px">한 달에 질문 1개 + 보너스 1개, 약 15분</span></p>
   <div class="grow"></div>
-  <button class="btn pill" id="go">${S.ans.length?'처음부터 다시 계산하기':'1년 영수증 뽑으러 가기'}</button>`}
+  <button class="btn pill" id="go">${S.ans.length?'처음부터 다시 계산하기':'1년 영수증 뽑으러 가기'}</button>${S.resumeStep?`<button class="link" id="resume">이어서 계산하기 (${S.m+1}/12)</button>`:''}`}
 function basketSvg(){let g='';for(let x=44;x<=254;x+=18)g+=`<path d="M${x} 30V150"/>`;for(let y=44;y<=140;y+=16)g+=`<path d="M28 ${y}H268"/>`;
   return `<svg width="296" height="180" viewBox="0 0 296 180" aria-hidden="true"><g stroke="#b3b8bd" stroke-width="2.5" fill="none">${g}<rect x="26" y="28" width="244" height="124" rx="14" stroke="#a7adb3" stroke-width="5"/></g><rect x="2" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/><rect x="278" y="44" width="16" height="92" rx="8" fill="#1a1a1a"/></svg>`}
 
@@ -207,13 +215,14 @@ function render(){
   const key=S.step+(S.step==='month'?S.phase+S.m+S.qi:'');
   $('#app').innerHTML=v+(confirmOpen?dialog():'');
   if(key!==lastKey){$('#app').scrollTop=0;lastKey=key}
-  bind();
+  bind();save();
   if(S.step==='receipt')startPrint();else{printed=false;printing=false;clearTimeout(printTimer)}
 }
 function on(id,ev,fn){const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
 function bind(){
   on('go','click',()=>{if(S.ans.length){confirmOpen=true;render();return}S=fresh();S.step='month';startMonth();render()});
-  on('ans','input',e=>{S.draft=e.target.value;$('#cnt').textContent=S.draft.length;$('#put').disabled=!S.draft.trim()});
+  on('resume','click',()=>{S.step=S.resumeStep||'month';delete S.resumeStep;render()});
+  on('ans','input',e=>{S.draft=e.target.value;$('#cnt').textContent=S.draft.length;$('#put').disabled=!S.draft.trim();save()});
   on('ans','keydown',e=>{if(e.key==='Enter'&&S.draft.trim()){S.phase='rate';render()}});
   on('reroll','click',()=>{if(!S.seen.includes(S.qid))S.seen.push(S.qid);S.qid=pick(S.qv,S.qid);render()});
   on('put','click',()=>{S.phase='rate';render()});
@@ -224,7 +233,7 @@ function bind(){
     const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>w.classList.add('drop'),fast?80:600);setTimeout(()=>{commit();after();render()},fast?200:1150)};
   on('rated','click',()=>scanThen(()=>{if(S.qi===0)nextQ();else nextMonth()}));
   on('ratedSkip','click',()=>scanThen(nextMonth));
-  on('cp','input',e=>{S.coupon=e.target.value;$('#cnt').textContent=S.coupon.length;$('#print').disabled=!S.coupon.trim()});
+  on('cp','input',e=>{S.coupon=e.target.value;$('#cnt').textContent=S.coupon.length;$('#print').disabled=!S.coupon.trim();save()});
   on('print','click',()=>{S.step='receipt';render()});
   on('again','click',()=>{confirmOpen=true;render()});
   on('saveImg','click',saveReceipt);
