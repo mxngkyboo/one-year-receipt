@@ -1,0 +1,235 @@
+:root{--blue:#2f6bff;--lime:#ddf247;--ink:#141414;--pink:#ff8fb1;--orange:#ff6b2c;--gray:#f2f2f2;--mid:#737373;--paper:#fffefa}
+*{box-sizing:border-box;margin:0}
+body{background:#d9d9d9;font:16px/1.5 "IBM Plex Sans KR",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center;min-height:100vh;padding:24px 0}
+.phone{width:390px;min-height:780px;background:var(--blue);border-radius:36px;overflow:hidden;position:relative;display:flex;flex-direction:column;padding:44px 24px 28px;gap:14px}
+@media(max-width:430px){body{padding:0}.phone{width:100%;min-height:100vh;border-radius:0}}
+.grow{flex:1}
+.title{font-family:"Bagel Fat One",sans-serif;font-size:68px;line-height:1;color:var(--lime);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
+.white{color:#fff}.sub{color:#fff;font-weight:500}
+.sticker{display:inline-block;background:var(--lime);border:2px solid var(--ink);border-radius:20px;padding:3px 12px;font-weight:700;font-size:13px}
+.sticker.pink{background:var(--pink)}
+.mono{font-family:"Space Mono",monospace;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{height:56px;border-radius:16px;border:2.5px solid var(--ink);background:var(--lime);font:700 17px "IBM Plex Sans KR",sans-serif;cursor:pointer;width:100%;transition:transform .08s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{background:#c9d4f5;color:#6b7aa8;border-color:#6b7aa8;cursor:default}
+.link{background:none;border:0;color:#fff;font:500 14px "IBM Plex Sans KR",sans-serif;text-decoration:underline;cursor:pointer;padding:8px;width:100%}
+.tag{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 12px 3px;font-family:"Bagel Fat One",sans-serif;font-size:21px;color:var(--blue)}
+.bar{height:10px;border-radius:5px;background:rgba(255,255,255,.3);overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:5px;transition:width .3s}
+.bubble{align-self:flex-start;background:var(--lime);border:2px solid var(--ink);border-radius:16px;padding:7px 14px;font-weight:700;font-size:13px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.q{font-size:22px;font-weight:700;line-height:1.35}
+input,textarea{width:100%;border:0;background:var(--gray);border-radius:12px;padding:14px;font:16px "IBM Plex Sans KR",sans-serif;color:var(--ink);resize:none}
+input:focus,textarea:focus{outline:2.5px solid var(--blue)}
+.count{text-align:right;font-family:"Space Mono",monospace;font-size:12px;color:var(--mid)}
+.reroll{background:none;border:0;color:var(--blue);font:500 14px "IBM Plex Sans KR",sans-serif;text-decoration:underline;cursor:pointer}
+.basket{position:relative;height:200px}
+.basket svg{position:absolute;left:8px;top:16px}
+.item{position:absolute;background:#fff;border:2px solid var(--ink);border-radius:6px;padding:5px 10px;font:13px Orbit,sans-serif}
+.star{position:absolute;color:var(--lime);font-weight:700}
+.picked{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:12px 14px;font:16px Orbit,sans-serif;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mini-bc{width:46px;height:22px;flex:none;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#fff 2px 4px,var(--ink) 4px 5px,#fff 5px 7px)}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars button{background:none;border:0;font-size:46px;line-height:1;cursor:pointer;color:rgba(255,255,255,.35);-webkit-text-stroke:2px var(--ink);padding:0}
+.stars button.on{color:var(--lime)}
+.price{align-self:center;background:#fff;border:2.5px solid var(--ink);border-radius:10px;display:flex;overflow:hidden}
+.price span{padding:6px 12px;font:13px Orbit,sans-serif;display:flex;align-items:center}
+.price b{background:var(--blue);color:#fff;padding:6px 14px;font:700 26px "Space Mono",monospace;border-left:2.5px solid var(--ink)}
+.coupon{background:var(--pink);border:2.5px solid var(--ink);border-radius:16px;padding:8px;position:relative}
+.coupon .in{border:2px dashed var(--ink);border-radius:11px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.burst{position:absolute;right:-6px;top:-26px;width:70px;height:70px;background:var(--orange);clip-path:polygon(50% 0,61% 15%,79% 9%,82% 27%,100% 32%,91% 49%,100% 66%,82% 72%,79% 90%,61% 84%,50% 100%,39% 84%,21% 90%,18% 72%,0 66%,9% 49%,0 32%,18% 27%,21% 9%,39% 15%);display:grid;place-items:center;color:#fff;font:700 13px "Space Mono",monospace;transform:rotate(12deg)}
+.receipt{background:var(--paper);padding:20px 18px 8px;font:13px/1.7 Orbit,sans-serif;display:flex;flex-direction:column;gap:2px}
+.receipt h2{font-family:"Bagel Fat One",sans-serif;font-weight:400;font-size:30px;text-align:center;line-height:1.2}
+.c{text-align:center}
+.dash{border-top:1.5px dashed var(--ink);margin:6px 0}
+.receipt .row{align-items:flex-start}
+.receipt .row span:last-child{white-space:nowrap;font-family:"Space Mono",monospace}
+.hl{background:var(--lime);margin:0 -6px;padding:2px 6px;font-size:16px;font-weight:700}
+.big{font-size:15px;font-weight:700}
+.zig{height:14px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 14px repeat-x,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 14px repeat-x;margin-top:-14px}
+.bc{height:40px;margin-top:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 8px,var(--ink) 8px 9px,transparent 9px 12px)}
+.ticker{background:var(--ink);color:var(--lime);font:700 12px "Space Mono",monospace;white-space:nowrap;overflow:hidden;margin:0 -24px;padding:6px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 14s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.ticker span{animation:none;padding-left:0}}
+.aisle{align-self:center;background:var(--orange);color:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:3px 18px 5px;text-align:center;font-weight:700;font-size:18px;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--ink)}
+.aisle small{display:block;font-weight:500;font-size:12px;opacity:.95}
+.shelf{background:#f5a524;border:2.5px solid var(--ink);border-radius:16px;padding:16px 14px 0;display:flex;flex-direction:column}
+.product{background:#fff;border:2.5px solid var(--ink);border-radius:14px 14px 4px 4px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.board{position:relative;height:30px;background:#fff;border-top:2.5px solid var(--ink);margin:0 -14px;border-radius:0 0 13px 13px}
+.board .ptag{position:absolute;left:50%;top:5px;transform:translateX(-50%);display:flex;border:2px solid var(--ink);border-radius:5px;overflow:hidden;font:700 12px "Space Mono",monospace}
+.board .ptag b{background:#47b5ff;padding:0 8px}.board .ptag i{width:30px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,#fff 1px 3px)}
+.cart{position:relative;height:96px;margin:14px 10px 0;background:#1fa055;border:3px solid var(--ink);border-radius:16px;padding:9px}
+.cart::before,.cart::after{content:"";position:absolute;top:20px;bottom:20px;width:5px;background:#9a9a9a;border-radius:3px}
+.cart::before{left:-11px}.cart::after{right:-11px}
+.cart-in{height:100%;border-radius:8px;background:#178a47 radial-gradient(ellipse 5px 3px,#0f6b36 95%,transparent) 0 0/18px 13px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;overflow:hidden;padding:4px}
+.cart-in .ci{background:#fff;border:2px solid var(--ink);border-radius:5px;padding:1px 8px;font:12px Orbit,sans-serif;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-in .ci:nth-child(odd){transform:rotate(-4deg)}.cart-in .ci:nth-child(even){transform:rotate(3deg)}
+.cart-in .empty{color:rgba(255,255,255,.75);font-size:13px;font-weight:500}
+.cart-count{position:absolute;right:-6px;bottom:-12px;background:var(--lime);border:2px solid var(--ink);border-radius:20px;padding:0 10px;font:700 12px "Space Mono",monospace}
+.cart.bump{animation:bump .35s .45s}
+@keyframes bump{50%{transform:translateY(6px) scale(1.03)}}
+.counter{position:relative;margin-top:6px;transition:transform .5s ease-in,opacity .5s ease-in}
+.pack{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:4px 4px 0 var(--ink)}
+.pack b{font:22px Orbit,sans-serif;font-weight:400;line-height:1.3;word-break:keep-all}
+.pack .bcode{height:34px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,#fff 2px 4px,var(--ink) 4px 7px,#fff 7px 8px,var(--ink) 8px 9px,#fff 9px 12px)}
+.laser{position:absolute;left:-10px;right:-10px;top:0;height:3px;background:#ff2d2d;box-shadow:0 0 12px 4px rgba(255,45,45,.7);opacity:0}
+.scanning .laser{animation:scan .55s ease-in-out}
+@keyframes scan{0%{top:0;opacity:1}100%{top:100%;opacity:1}}
+.beep{position:absolute;right:-10px;top:-24px;width:66px;height:66px;background:#ff2d2d;color:#fff;display:none;place-items:center;font:700 16px "IBM Plex Sans KR",sans-serif;z-index:2;clip-path:polygon(50% 0,61% 15%,79% 9%,82% 27%,100% 32%,91% 49%,100% 66%,82% 72%,79% 90%,61% 84%,50% 100%,39% 84%,21% 90%,18% 72%,0 66%,9% 49%,0 32%,18% 27%,21% 9%,39% 15%)}
+.scanning .beep{display:grid;animation:pop .25s}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg)}to{transform:scale(1) rotate(10deg)}}
+.counter.drop{transform:translateY(240px) scale(.35) rotate(10deg);opacity:0}
+.rate-label{color:#fff;text-align:center;font-size:22px;font-weight:700;margin-top:6px}
+@media(prefers-reduced-motion:reduce){.scanning .laser,.scanning .beep,.cart.bump{animation:none}.counter{transition:none}}
+.printer{position:relative;margin:0 -6px}
+.printer .body{position:relative;z-index:2;height:44px;background:#2b2b2b;border:2.5px solid var(--ink);border-radius:14px 14px 8px 8px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:var(--lime);font:700 12px "Space Mono",monospace}
+.printer .body i{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
+.printer.printing .body i{animation:blink .3s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.printer .slot{position:relative;z-index:2;height:8px;margin:-4px 10px 0;background:#111;border-radius:0 0 6px 6px}
+.paper{margin:-4px 16px 0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+.paper .receipt{background:var(--slip)}
+.chart{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:84px;margin-top:4px}
+.chart div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}
+.chart i{display:block;width:100%;background:var(--navy);border-radius:2px 2px 0 0;min-height:2px}
+.chart i.top{background:var(--red)}
+.chart i.none{background:#ddd3c2}
+.chart span{font:10px "Space Mono",monospace;line-height:1}
+.chart b{font:700 10px "Space Mono",monospace;color:var(--red);line-height:1}
+.printing .paper{animation:feed 3.2s steps(22,end) both}
+@keyframes feed{from{clip-path:inset(0 0 100% 0);transform:translateY(-40px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.printed-msg{opacity:0;transition:opacity .4s;text-align:center;color:#fff;font-weight:700}
+.printed-msg.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.printing .paper{animation:none}}
+.cart-month{position:absolute;left:-8px;top:-22px;z-index:1;background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:0 12px 3px;font-family:"Bagel Fat One",sans-serif;font-size:24px;color:var(--blue);transform:rotate(-5deg);box-shadow:3px 3px 0 var(--ink)}
+.cart-month.pop{animation:mpop .5s ease-out}
+@keyframes mpop{0%{transform:scale(.3) rotate(-25deg)}70%{transform:scale(1.2) rotate(-2deg)}100%{transform:scale(1) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.cart-month.pop{animation:none}}
+.sign{position:relative;margin-top:4px}
+.sign canvas,.sign img{display:block;width:100%;height:90px;touch-action:none;cursor:crosshair}
+.sign canvas{background:repeating-linear-gradient(90deg,rgba(31,79,168,.06) 0 6px,transparent 6px 12px)}
+.sig-line{display:flex;gap:6px;align-items:flex-end;margin-top:-26px;pointer-events:none;font:700 16px "Space Mono",monospace}
+.sig-line i{flex:1;border-bottom:1.5px solid var(--navy);margin-bottom:6px}
+.sig-hint{position:absolute;left:0;right:0;top:34px;text-align:center;color:rgba(31,79,168,.45);font-size:13px;pointer-events:none}
+.paid{position:absolute;right:6px;bottom:2px;width:104px;height:104px;border:3px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;text-align:center;font:700 13px/1.2 "Space Mono",monospace;transform:rotate(-14deg);background:rgba(255,253,247,.4);animation:stamp .35s ease-out}
+.paid b{display:block;font:22px "Black Han Sans",sans-serif}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(-14deg);opacity:1}}
+.printed-msg{pointer-events:none}.printed-msg.show{pointer-events:auto}
+.sig-actions{display:flex;flex-direction:column;gap:4px}
+@media(prefers-reduced-motion:reduce){.paid{animation:none}}
+.mh{font-weight:700;margin-top:6px}.mh:first-of-type{margin-top:0}
+.it{padding-left:14px}
+.err{color:#fff;background:#d43;border-radius:8px;padding:4px 10px;font-size:13px;align-self:flex-start}
+.proto{position:fixed;left:12px;bottom:12px;background:#fff;border:1px solid #aaa;border-radius:10px;padding:8px 12px;font-size:12px;max-width:220px}
+.proto button{margin-top:6px;font-size:12px;cursor:pointer}
+.dialog{position:absolute;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:24px;z-index:5}
+.dialog .card{text-align:center}
+
+/* v2 테마: 크림 바탕, 빨강과 파랑 두 색 */
+:root{--bg:#f3ede1;--red:#e8432f;--navy:#1f4fa8;--ink:#1a1a1a;--slip:#fffdf7}
+.phone{background:var(--bg)}
+.title{font-family:"Black Han Sans",sans-serif;color:var(--red);-webkit-text-stroke:0!important;letter-spacing:-1px}
+.sub,.white,.mono.white{color:var(--ink)}
+.sticker{background:transparent;border:1.5px solid var(--ink);font-weight:500}
+.sticker.pink{background:var(--red);border-color:var(--red);color:var(--bg)}
+.btn{background:var(--red);color:var(--bg);border:0;border-radius:999px}
+.btn:disabled{background:#ddd3c2;color:#9a8f7e}
+.link{color:var(--ink)}
+.reroll{color:var(--navy)}
+.tag{background:transparent;border:0;padding:0;font-family:"Black Han Sans",sans-serif;font-size:30px;color:var(--red)}
+.bar{background:#e2d8c6}.bar i{background:var(--red)}
+.bubble{background:var(--slip);border:1.5px solid var(--ink)}
+.ticker{background:var(--red);color:var(--bg)}
+.star{color:var(--red)}
+.item{border:0;background:var(--slip);color:var(--navy);box-shadow:0 3px 8px rgba(0,0,0,.15)}
+.aisle{background:var(--navy);border:0;box-shadow:none;border-radius:6px}
+.shelf{background:transparent;border:0;padding:0}
+.board{display:none}
+.slip,.product,.pack{position:relative;background:var(--slip);border:0;border-radius:0;box-shadow:0 8px 18px rgba(0,0,0,.08)}
+.product::before,.pack::before{content:"";position:absolute;left:0;right:0;top:-7px;height:7px;background:conic-gradient(from -45deg at bottom,var(--slip) 90deg,transparent 0) 0 0/12px 100%}
+.product::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:7px;background:conic-gradient(from 135deg at top,var(--slip) 90deg,transparent 0) 0 0/12px 100%}
+.pack{overflow:visible}
+.ast{font:700 13px "Space Mono",monospace;color:var(--navy);white-space:nowrap;overflow:hidden;letter-spacing:2px}
+.q{color:var(--navy)}
+input,textarea{background:transparent;border-bottom:2px dotted var(--navy);border-radius:0;padding:10px 2px}
+input:focus,textarea:focus{outline:0;border-bottom:2px solid var(--red)}
+.cart{background:transparent;border:4px solid #a7adb3;border-radius:14px}
+.cart::before,.cart::after{width:10px;background:var(--ink);border-radius:6px;top:14px;bottom:14px}
+.cart::before{left:-14px}.cart::after{right:-14px}
+.cart-in{background:repeating-linear-gradient(0deg,#c3c8cc 0 2px,transparent 2px 15px),repeating-linear-gradient(90deg,#c3c8cc 0 2px,transparent 2px 17px)}
+.cart-in .ci{background:var(--slip);border:0;color:var(--navy);box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.cart-in .empty{color:#8a8172;background:var(--bg);padding:0 6px}
+.cart-count{background:var(--red);color:var(--bg);border:0}
+.cart-month{background:var(--red);color:var(--bg);border:0;box-shadow:none;font-family:"Black Han Sans",sans-serif;padding:2px 12px 4px}
+.pack b{color:var(--navy)}
+.rate-label{color:var(--ink)}
+.stars button{color:#ddd3c2;-webkit-text-stroke:0}.stars button.on{color:var(--red)}
+.price{border:0;background:transparent;gap:8px;align-items:center}.price span{padding:0;color:var(--ink)}
+.price b{background:var(--navy);border:0;border-radius:6px;color:var(--bg)}
+.coupon{background:var(--navy);border:0}
+.coupon .in{border-color:var(--bg);color:var(--bg)}
+.coupon textarea{color:var(--bg);border-bottom-color:var(--bg)}
+.coupon textarea::placeholder{color:rgba(243,237,225,.6)}
+.coupon .count{color:rgba(243,237,225,.75)}
+.burst{background:var(--red)}
+.receipt{color:var(--navy)}
+.receipt h2{font-family:"Black Han Sans",sans-serif;color:var(--navy)}
+.dash{border-top:2px dotted var(--navy)}
+.hl{background:var(--red);color:var(--bg)}
+.bc{background:repeating-linear-gradient(90deg,var(--navy) 0 2px,transparent 2px 4px,var(--navy) 4px 7px,transparent 7px 8px,var(--navy) 8px 9px,transparent 9px 12px)}
+.printer .body{color:var(--bg)}.printer .body i{background:var(--red);box-shadow:0 0 6px var(--red)}
+.printed-msg{color:var(--ink)}
+
+.hero-t{font:400 64px/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;font-synthesis:none;color:var(--red);text-align:center;letter-spacing:-2px;margin:6px 0 0}
+.hero-basket{position:relative;height:222px;margin:6px 4px 0}
+.hero-basket svg{position:absolute;left:0;top:14px;width:100%;height:auto}
+.sil{position:absolute;display:grid;place-items:center;background:var(--red);color:var(--bg);font:400 20px "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;font-synthesis:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.18))}
+.sil.navy{background:var(--navy)}
+.s-tee{clip-path:polygon(30% 0,70% 0,100% 20%,88% 40%,78% 33%,78% 100%,22% 100%,22% 33%,12% 40%,0 20%)}
+.s-cup{border-radius:6px 6px 16px 16px}
+.s-book{border-radius:3px 8px 8px 3px;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+.s-box{border-radius:4px}
+.s-tag{clip-path:polygon(0 0,78% 0,100% 50%,78% 100%,0 100%)}
+.s-circle{border-radius:50%}
+.hero-sub{text-align:center;color:var(--ink);font-weight:500;margin-top:10px}
+.btn.pill{height:60px;font-size:18px}
+.receipt h2{font-weight:900!important;font-synthesis:none;font-size:34px;font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif}
+
+.brand{display:flex;align-items:center;gap:6px;font:400 18px "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;font-synthesis:none;color:var(--navy)}
+.brand svg{width:26px;height:26px}
+.sil{font-size:15px}
+.hero-sub b{color:var(--red)}
+.mini-rc{position:absolute;z-index:3;right:-6px;top:70px;width:62px;padding:9px 7px 12px;background:var(--slip);transform:rotate(12deg);display:flex;flex-direction:column;gap:5px;box-shadow:0 8px 16px rgba(0,0,0,.25)}
+.mini-rc::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:conic-gradient(from 135deg at top,var(--slip) 90deg,transparent 0) 0 0/8px 100%}
+.mini-rc b{line-height:1.1;font:400 11px "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;color:var(--navy);text-align:center}
+.mini-rc i{height:3px;background:var(--navy);opacity:.7}.mini-rc i.s{width:60%}
+.mini-rc em{font:700 8px "Space Mono",monospace;font-style:normal;color:var(--red)}
+.mini-rc u{height:12px;background:repeating-linear-gradient(90deg,var(--navy) 0 1.5px,transparent 1.5px 3px)}
+.q-mini{color:var(--navy);font-weight:700;font-size:15px;margin-top:4px}
+
+.mrow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.card-month{font:400 46px/1 "Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:900;font-synthesis:none;color:var(--red);letter-spacing:-1px}
+.card-month.sm{font-size:28px}
+.card-month.pop{display:inline-block;animation:cpop .5s ease-out}@keyframes cpop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:none}}
+.hint{font-size:12px;color:var(--mid);text-align:right;line-height:1.4}
+.cart{height:150px}
+.cart-in{flex-wrap:wrap-reverse;align-content:flex-start;justify-content:flex-start;gap:7px 6px;padding:8px}
+.cart-in .ci{font-size:13px;line-height:1.3;padding:4px 9px;max-width:130px}
+.cart-month{font-size:15px}
+@media(prefers-reduced-motion:reduce){.card-month.pop{animation:none}}
+
+/* 고정 높이 + 안쪽 스크롤 (진짜 앱처럼) */
+body{align-items:center}
+.phone{height:780px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.phone::-webkit-scrollbar{display:none}
+.phone>*{flex-shrink:0}
+.phone>.btn{position:sticky;bottom:8px;z-index:4;box-shadow:0 10px 0 8px var(--bg),0 -14px 18px 6px var(--bg)}
+.dialog{position:fixed}
+@media(max-width:430px){.phone{height:100vh;height:100dvh}}
+.req,.opt{font:700 12px "IBM Plex Sans KR",sans-serif;border-radius:20px;padding:2px 10px}
+.req{color:var(--red);border:1.5px solid var(--red)}
+.opt{color:var(--navy);border:1.5px dashed var(--navy)}
+.btn2{height:50px;width:100%;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.btn-row{display:flex;gap:8px;position:sticky;bottom:8px;z-index:4;box-shadow:0 10px 0 8px var(--bg),0 -14px 18px 6px var(--bg);background:var(--bg)}
+.btn-row .btn2{flex:1;height:56px}.btn-row .btn{flex:1.6}
