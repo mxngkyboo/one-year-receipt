@@ -1,5 +1,5 @@
 // 1년 영수증 앱
-// 첫 화면 + 장보기(진열대, 계산대, 장바구니). 쿠폰과 영수증은 다음 PR에서 옮겨요.
+// 첫 화면 + 장보기(진열대, 계산대, 장바구니) + 쿠폰 + 영수증(출력, 서명, 이미지 받기)
 // 아직 저장 기능은 없어서 새로고침하면 처음부터 시작해요.
 
 // 질문 목록: [가치, 질문, 별점 문구]
@@ -18,7 +18,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const won=n=>n.toLocaleString('ko-KR');
 
 // 화면 상태
-const fresh=()=>({step:'start',m:0,qi:0,phase:'answer',qid:null,qv:'행복',seen:[],ans:[],draft:'',star:0});
+const fresh=()=>({step:'start',m:0,qi:0,phase:'answer',qid:null,qv:'행복',seen:[],ans:[],draft:'',star:0,coupon:''});
 let S=fresh();
 let lastKey='';
 
@@ -89,29 +89,130 @@ function vRate(){const q=Q[S.qid];const last=S.qi===1;const nxt=S.m>=11?'쿠폰 
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=1750;g.gain.value=.04;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.13);setTimeout(()=>a.close(),400)}catch(e){}}
 
 
-function vSoon() {
-  return `<div class="grow"></div>
-  <h1 class="hero-t" style="font-size:40px">COMING SOON</h1>
-  <p class="hero-sub">12달 장보기 끝!<br>쿠폰과 영수증은 다음 PR에서 만나요</p>
+// 쿠폰, 영수증 화면
+function vCoupon(){
+  return `<div class="grow"></div><div class="title" style="font-size:40px;-webkit-text-stroke:2px var(--ink)">내년의 나에게<br>쿠폰 한 장</div>
+  <p class="sub">영수증 맨 아래에 찍혀 나와요.</p><div style="height:20px"></div>
+  <div class="coupon"><div class="burst">2027</div><div class="in">
+    <span class="mono">COUPON</span>
+    <textarea id="cp" rows="3" maxlength="60" placeholder="내년의 나에게 한 줄">${esc(S.coupon)}</textarea>
+    <div class="row"><span style="font:12px Orbit,sans-serif">2027년에 사용 가능</span><span class="count"><span id="cnt">${S.coupon.length}</span> / 60</span></div></div></div>
   <div class="grow"></div>
-  <button class="btn pill" id="back">첫 화면으로</button>`;
+  <button class="btn" id="print" ${S.coupon.trim()?'':'disabled'}>영수증 뽑기</button>`}
+
+function calc(){
+  const A=S.ans,price=a=>a.star*1000;
+  const by={행복:0,성취:0,감사:0,경험:0};A.forEach(a=>by[a.v]+=price(a));
+  const rest=OTHER.slice().sort((x,y)=>by[y]-by[x]);
+  const total=A.reduce((s,a)=>s+price(a),0);
+  const avg=A.length?(A.reduce((s,a)=>s+a.star,0)/A.length).toFixed(1):'0.0';
+  let best=null;A.forEach(a=>{if(!best||a.star>best.star||(a.star===best.star&&a.m>=best.m))best=a});
+  let shine=null,sv=-1;for(let m=0;m<12;m++){const xs=A.filter(a=>a.m===m);if(!xs.length)continue;const v=xs.reduce((s,a)=>s+a.star,0)/xs.length;if(v>=sv){sv=v;shine=m}}
+  return {by,rest,total,avg,best,shine,count:A.length};
 }
+function vReceipt(){const r=calc();const d=new Date();
+  const tot=Array.from({length:12},(_,m)=>S.ans.filter(a=>a.m===m).reduce((t,a)=>t+a.star*1000,0));let top=0;tot.forEach((v,m)=>{if(v>=tot[top])top=m});const chart={tot,top,max:Math.max(1,...tot)};
+  let items='';for(let m=0;m<12;m++){const xs=S.ans.filter(a=>a.m===m);if(!xs.length)continue;
+    items+=`<p class="mh">${m+1}월</p>`+xs.map(a=>`<div class="row it"><span>${esc(a.text)}</span><span>${won(a.star*1000)}</span></div>`).join('')}
+  return `<p class="title c" style="font-size:30px;-webkit-text-stroke:2px var(--ink)">2026년 계산 완료!</p>
+  <div class="printer ${printed?'done':'printing'}" id="printer"><div class="body"><span id="pstate">${printed?'출력 완료':'영수증 출력 중...'}</span><i></i></div><div class="slot"></div>
+  <div class="paper"><div class="receipt">
+    <h2>1년 상점</h2><p class="c">2026 연말 결산</p><p class="c">발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}</p>
+    <div class="dash"></div><div class="row"><span>품목</span><span>금액</span></div><div class="dash"></div>
+    ${items}
+    <div class="dash"></div>
+    <div class="row hl"><span>행복</span><span>${won(r.by['행복'])}원</span></div>
+    ${r.rest.map(v=>`<div class="row"><span>${v}</span><span>${won(r.by[v])}원</span></div>`).join('')}
+    <div class="dash"></div>
+    <div class="row big"><span>총 결제</span><span>${won(r.total)}원</span></div>
+    <div class="row"><span>담은 추억</span><span>${r.count}개</span></div>
+    <div class="row"><span>평균 만족도</span><span>★${r.avg}</span></div>
+    <div class="dash"></div>
+    ${r.best?`<p>올해의 베스트 상품: ${r.best.m+1}월 ${esc(r.best.text)}</p>`:''}
+    <div class="row"><span>월별 결제 금액</span><span>★ 최고 ${chart.top+1}월</span></div>
+    <div class="chart" role="img" aria-label="월별 결제 금액 막대그래프, 최고는 ${chart.top+1}월 ${won(chart.tot[chart.top])}원">${chart.tot.map((v,m)=>`<div>${m===chart.top?'<b>★</b>':''}<i class="${m===chart.top?'top':v?'':'none'}" style="height:${v?Math.max(6,Math.round(v/chart.max*62)):2}px"></i><span>${m+1}</span></div>`).join('')}</div>
+    <div class="dash"></div>
+    <p class="mono">[COUPON] 2027년 사용 가능</p><p>${esc(S.coupon)}</p>
+    <div class="dash"></div>
+    <div class="row"><span>고객 서명</span><span>CARDHOLDER</span></div>
+    <div class="sign">${S.sign?`<img src="${S.sign}" alt="내 서명">`:'<canvas id="sig" width="600" height="180" aria-label="서명란"></canvas><span class="sig-hint" id="sigHint">여기에 서명해 주세요</span>'}
+      <div class="sig-line"><span>X</span><i></i></div>
+      ${S.sign?'<div class="paid"><span><b>결제 완료</b>PAID<br>2026</span></div>':''}</div>
+    <div class="dash"></div>
+    <p class="c">올해도 수고했어요!</p><div class="bc"></div><p class="c" style="font-size:11px">THANK YOU FOR VISITING</p>
+  </div><div class="zig" style="transform:rotate(180deg);margin-top:0"></div></div></div>
+  <div class="grow"></div>
+  ${S.sign?`<p class="printed-msg show">✂ 결제 완료! 올해도 수고했어요</p><button class="btn" id="saveImg">영수증 받기</button><button class="link" id="again">새로 계산하기</button>`
+  :`<p class="printed-msg ${printed?'show':''}">✍ 영수증 맨 아래에 서명해 주세요</p>`}`}
+
+
+async function receiptImage(){
+  await document.fonts.ready;
+  const W=360,P=22,K=2,NAVY='#1f4fa8',RED='#e8432f',SLIP='#fffdf7',BG='#f3ede1';
+  const c=document.createElement('canvas');c.width=W*K;c.height=4000*K;const x=c.getContext('2d');x.scale(K,K);
+  x.fillStyle=SLIP;x.fillRect(0,0,W,4000);x.textBaseline='top';
+  let y=P;const F=(sz,w='')=>`${w} ${sz}px Orbit, "IBM Plex Sans KR", sans-serif`;
+  const wrap=(t,max)=>{const out=[];let line='';for(const ch of t){if(x.measureText(line+ch).width>max&&line){out.push(line);line=ch}else line+=ch}if(line)out.push(line);return out};
+  const center=(t,font,col=NAVY,h=20)=>{x.font=font;x.fillStyle=col;x.textAlign='center';x.fillText(t,W/2,y);x.textAlign='left';y+=h};
+  const row=(l,r,font=F(13),col=NAVY,indent=0)=>{x.font=font;x.fillStyle=col;const rw=r?x.measureText(r).width+12:0;const ls=wrap(l,W-2*P-indent-rw);
+    ls.forEach((t,i)=>{x.fillText(t,P+indent,y);if(i===0&&r){x.textAlign='right';x.fillText(r,W-P,y);x.textAlign='left'}y+=20})};
+  const dots=()=>{y+=4;x.fillStyle=NAVY;for(let i=P;i<W-P;i+=6)x.fillRect(i,y,2,2);y+=10};
+  const r=calc();const d=new Date();
+  center('1년 상점','900 34px "Black Han Sans", "Apple SD Gothic Neo", sans-serif',NAVY,44);
+  center('2026 연말 결산',F(13));center(`발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,F(13));
+  dots();row('품목','금액');dots();
+  for(let m=0;m<12;m++){const xs=S.ans.filter(a=>a.m===m);if(!xs.length)continue;row(`${m+1}월`,'',F(13,'bold'));xs.forEach(a=>row(a.text,won(a.star*1000),F(13),NAVY,14))}
+  dots();
+  x.fillStyle=RED;x.fillRect(P-6,y-2,W-2*P+12,24);row('행복',won(r.by['행복'])+'원',F(16,'bold'),SLIP);y+=4;
+  r.rest.forEach(v=>row(v,won(r.by[v])+'원'));dots();
+  row('총 결제',won(r.total)+'원',F(15,'bold'));row('담은 추억',r.count+'개');row('평균 만족도','★'+r.avg);dots();
+  if(r.best)row(`올해의 베스트 상품: ${r.best.m+1}월 ${r.best.text}`,'');
+  const tot=Array.from({length:12},(_,m)=>S.ans.filter(a=>a.m===m).reduce((t,a)=>t+a.star*1000,0));let top=0;tot.forEach((v,m)=>{if(v>=tot[top])top=m});const mx=Math.max(1,...tot);
+  row('월별 결제 금액',`★ 최고 ${top+1}월`);y+=6;const gw=(W-2*P-11*4)/12,base=y+66;
+  tot.forEach((v,m)=>{const h=v?Math.max(6,Math.round(v/mx*62)):2;const bx=P+m*(gw+4);x.fillStyle=m===top?RED:v?NAVY:'#ddd3c2';x.fillRect(bx,base-h,gw,h);x.font='10px "Space Mono", monospace';x.fillStyle=NAVY;x.textAlign='center';x.fillText(String(m+1),bx+gw/2,base+4);x.textAlign='left'});
+  y=base+20;dots();
+  row('[COUPON] 2027년 사용 가능','',F(13,'bold'));row(S.coupon||'');dots();
+  row('고객 서명','CARDHOLDER');
+  if(S.sign){const img=new Image();img.src=S.sign;await img.decode();x.drawImage(img,P,y,W-2*P,(W-2*P)*180/600)}
+  const sy=y+(W-2*P)*180/600;x.font='bold 16px "Space Mono", monospace';x.fillStyle=NAVY;x.fillText('X',P,sy-24);x.fillRect(P+16,sy-10,W-2*P-16,1.5);
+  if(S.sign){x.save();x.translate(W-P-56,sy-56);x.rotate(-14*Math.PI/180);x.strokeStyle=RED;x.lineWidth=3;x.beginPath();x.arc(0,0,50,0,Math.PI*2);x.stroke();
+    x.fillStyle=RED;x.textAlign='center';x.font='22px "Black Han Sans", sans-serif';x.fillText('결제 완료',0,-20);x.font='bold 13px "Space Mono", monospace';x.fillText('PAID',0,6);x.fillText('2026',0,22);x.restore()}
+  y=sy+6;dots();center('올해도 수고했어요!',F(13),NAVY,24);
+  let bx=P;const bw=[2,1,3,1,1,2,1,3,2,1,1,2,3,1,2,1];let i=0;x.fillStyle=NAVY;while(bx<W-P){const w=bw[i%bw.length];if(i%2===0)x.fillRect(bx,y,w*1.5,40);bx+=w*1.5+1.5;i++}
+  y+=48;center('THANK YOU FOR VISITING','10px "Space Mono", monospace',NAVY,22);
+  const H=y+14,out=document.createElement('canvas');out.width=W*K;out.height=H*K;const o=out.getContext('2d');
+  o.drawImage(c,0,0,W*K,H*K,0,0,W*K,H*K);o.fillStyle=BG;o.beginPath();o.moveTo(0,H*K);for(let zx=0;zx<=W;zx+=12){o.lineTo(zx*K,(H-7)*K+(zx%24?0:7*K));}o.lineTo(W*K,H*K);o.closePath();
+  return out}
+async function saveReceipt(){const btn=$('#saveImg');if(btn){btn.disabled=true;btn.textContent='영수증 준비 중...'}
+  try{const cv=await receiptImage();const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download='1년-영수증-2026.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    if(btn)btn.textContent='받았어요 ✓'}catch(e){if(btn){btn.textContent='저장 실패, 다시 눌러 주세요'}}
+  finally{if(btn)setTimeout(()=>{btn.disabled=false;btn.textContent='영수증 받기'},1800)}}
+
+function dialog(){return `<div class="dialog"><div class="card"><p class="q" style="font-size:18px">처음부터 다시 계산할까요?</p><p style="color:var(--mid);font-size:14px">지금까지 담은 기록이 모두 지워져요.</p><button class="btn" id="yes">네, 새로 계산할게요</button><button class="reroll" id="no">아니요</button></div></div>`}
+
+let confirmOpen=false;
+let printed=false,printing=false,printTimer=null;
+function printSound(){try{const a=new(window.AudioContext||window.webkitAudioContext)();for(let i=0;i<22;i++){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=180+Math.random()*60;g.gain.value=.025;o.connect(g);g.connect(a.destination);const t=a.currentTime+i*0.145;o.start(t);o.stop(t+.08)}setTimeout(()=>a.close(),3600)}catch(e){}}
+function startPrint(){if(printed||printing)return;printing=true;printSound();
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  printTimer=setTimeout(()=>{printed=true;printing=false;document.querySelectorAll('.printed-msg').forEach(e=>e.classList.add('show'));const p=$('#printer');if(p){p.classList.remove('printing');p.classList.add('done');$('#pstate').textContent='출력 완료'};document.getElementById('sig')?.scrollIntoView({behavior:'smooth',block:'center'})},fast?0:3300)}
 
 function render(){
   let v;
   if(S.step==='start')v=vStart();
   else if(S.step==='month')v=S.phase==='answer'?vAnswer():vRate();
-  else v=vSoon();
+  else if(S.step==='coupon')v=vCoupon();
+  else v=vReceipt();
   const key=S.step+(S.step==='month'?S.phase+S.m+S.qi:'');
-  $('#app').innerHTML=v;
+  $('#app').innerHTML=v+(confirmOpen?dialog():'');
   if(key!==lastKey){$('#app').scrollTop=0;lastKey=key}
   bind();
+  if(S.step==='receipt')startPrint();else{printed=false;printing=false;clearTimeout(printTimer)}
 }
-
 function on(id,ev,fn){const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
 function bind(){
-  on('go','click',()=>{S=fresh();S.step='month';startMonth();render()});
-  on('back','click',()=>{S.step='start';render()});
+  on('go','click',()=>{if(S.ans.length){confirmOpen=true;render();return}S=fresh();S.step='month';startMonth();render()});
   on('ans','input',e=>{S.draft=e.target.value;$('#cnt').textContent=S.draft.length;$('#put').disabled=!S.draft.trim()});
   on('ans','keydown',e=>{if(e.key==='Enter'&&S.draft.trim()){S.phase='rate';render()}});
   on('reroll','click',()=>{if(!S.seen.includes(S.qid))S.seen.push(S.qid);S.qid=pick(S.qv,S.qid);render()});
@@ -123,6 +224,20 @@ function bind(){
     const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>w.classList.add('drop'),fast?80:600);setTimeout(()=>{commit();after();render()},fast?200:1150)};
   on('rated','click',()=>scanThen(()=>{if(S.qi===0)nextQ();else nextMonth()}));
   on('ratedSkip','click',()=>scanThen(nextMonth));
+  on('cp','input',e=>{S.coupon=e.target.value;$('#cnt').textContent=S.coupon.length;$('#print').disabled=!S.coupon.trim()});
+  on('print','click',()=>{S.step='receipt';render()});
+  on('again','click',()=>{confirmOpen=true;render()});
+  on('saveImg','click',saveReceipt);
+  const cv=document.getElementById('sig');
+  if(cv){const ctx=cv.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1f4fa8';let down=false,ink=false;
+    const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)});
+    let t=null;const finish=()=>{if(ink){S.sign=cv.toDataURL('image/png');render()}};
+    cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();if(!ink){ink=true;$('#sigHint').style.display='none'}});
+    cv.addEventListener('pointerdown',()=>clearTimeout(t));
+    const up=()=>{if(!down)return;down=false;clearTimeout(t);t=setTimeout(finish,900)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
+  on('yes','click',()=>{confirmOpen=false;S=fresh();S.step='month';startMonth();render()});
+  on('no','click',()=>{confirmOpen=false;render()});
 }
 
 render();
