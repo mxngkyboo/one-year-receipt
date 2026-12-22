@@ -18,7 +18,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const won=n=>n.toLocaleString('ko-KR');
 
 // 화면 상태
-const fresh=()=>({step:'start',m:0,qi:0,phase:'answer',qid:null,qv:'행복',seen:[],ans:[],draft:'',star:0,coupon:''});
+const fresh=()=>({step:'start',m:0,qi:0,phase:'answer',qid:null,qv:'행복',seen:[],ans:[],draft:'',star:0,coupon:'',name:''});
 let S=fresh();
 
 // 저장하기, 불러오기 (브라우저의 localStorage에 글자로 보관)
@@ -58,6 +58,7 @@ function vStart(){
     <span class="star" style="right:-4px;top:-10px;font-size:22px">✦</span><span class="star" style="left:-2px;top:150px;font-size:16px">✦</span></div>
   <h1 class="hero-t">MY 2026</h1>
   <p class="hero-sub">열두 달의 순간을 장바구니에 담으면<br><b>1년 영수증</b>으로 계산해 드려요<br><span class="mono" style="font-size:12px">한 달에 질문 1개 + 보너스 1개, 약 15분</span></p>
+  <input id="name" class="name-in" maxlength="10" placeholder="영수증에 찍을 이름 (선택)" value="${esc(S.name||'')}" autocomplete="off">
   <div class="grow"></div>
   <button class="btn pill" id="go">${S.ans.length?'처음부터 다시 계산하기':'1년 영수증 뽑으러 가기'}</button>${S.resumeStep?`<button class="link" id="resume">이어서 계산하기 (${S.m+1}/12)</button>`:''}`}
 function basketSvg(){let g='';for(let x=44;x<=254;x+=18)g+=`<path d="M${x} 30V150"/>`;for(let y=44;y<=140;y+=16)g+=`<path d="M28 ${y}H268"/>`;
@@ -125,7 +126,7 @@ function vReceipt(){const r=calc();const d=new Date();
   return `<p class="title c" style="font-size:30px;-webkit-text-stroke:2px var(--ink)">2026년 계산 완료!</p>
   <div class="printer ${printed?'done':'printing'}" id="printer"><div class="body"><span id="pstate">${printed?'출력 완료':'영수증 출력 중...'}</span><i></i></div><div class="slot"></div>
   <div class="paper"><div class="receipt">
-    <h2>1년 상점</h2><p class="c">2026 연말 결산</p><p class="c">발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}</p>
+    ${S.name?`<p class="c owner">${esc(S.name)}님의</p>`:''}<h2>1년 상점</h2><p class="c">2026 연말 결산</p><p class="c">발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}</p>
     <div class="dash"></div><div class="row"><span>품목</span><span>금액</span></div><div class="dash"></div>
     ${items}
     <div class="dash"></div>
@@ -166,6 +167,7 @@ async function receiptImage(){
     ls.forEach((t,i)=>{x.fillText(t,P+indent,y);if(i===0&&r){x.textAlign='right';x.fillText(r,W-P,y);x.textAlign='left'}y+=20})};
   const dots=()=>{y+=4;x.fillStyle=NAVY;for(let i=P;i<W-P;i+=6)x.fillRect(i,y,2,2);y+=10};
   const r=calc();const d=new Date();
+  if(S.name)center(`${S.name}님의`,F(15,'bold'),NAVY,24);
   center('1년 상점','900 34px "Black Han Sans", "Apple SD Gothic Neo", sans-serif',NAVY,44);
   center('2026 연말 결산',F(13));center(`발행일 ${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`,F(13));
   dots();row('품목','금액');dots();
@@ -220,7 +222,8 @@ function render(){
 }
 function on(id,ev,fn){const el=document.getElementById(id);if(el)el.addEventListener(ev,fn)}
 function bind(){
-  on('go','click',()=>{if(S.ans.length){confirmOpen=true;render();return}S=fresh();S.step='month';startMonth();render()});
+  on('go','click',()=>{if(S.ans.length){confirmOpen=true;render();return}const n=S.name;S=fresh();S.name=n;S.step='month';startMonth();render()});
+  on('name','input',e=>{S.name=e.target.value.trim();save()});
   on('resume','click',()=>{S.step=S.resumeStep||'month';delete S.resumeStep;render()});
   on('ans','input',e=>{S.draft=e.target.value;$('#cnt').textContent=S.draft.length;$('#put').disabled=!S.draft.trim();save()});
   on('ans','keydown',e=>{if(e.key==='Enter'&&S.draft.trim()){S.phase='rate';render()}});
@@ -245,7 +248,7 @@ function bind(){
     cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();if(!ink){ink=true;$('#sigHint').style.display='none'}});
     cv.addEventListener('pointerdown',()=>clearTimeout(t));
     const up=()=>{if(!down)return;down=false;clearTimeout(t);t=setTimeout(finish,900)};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
-  on('yes','click',()=>{confirmOpen=false;S=fresh();S.step='month';startMonth();render()});
+  on('yes','click',()=>{confirmOpen=false;const n=S.name;S=fresh();S.name=n;S.step='month';startMonth();render()});
   on('no','click',()=>{confirmOpen=false;render()});
 }
 
