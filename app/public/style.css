@@ -231,3 +231,5 @@ body{align-items:center}
 .btn2{height:50px;width:100%;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
 .btn-row{display:flex;gap:8px;position:sticky;bottom:8px;z-index:4;box-shadow:0 10px 0 8px var(--bg),0 -14px 18px 6px var(--bg);background:var(--bg)}
 .btn-row .btn2{flex:1;height:56px}.btn-row .btn{flex:1.6}
+.name-in{text-align:center;max-width:240px;margin:14px auto 0;display:block}
+.owner{font-weight:700;font-size:15px;margin-bottom:-4px}
